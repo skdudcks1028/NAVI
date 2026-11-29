@@ -95,6 +95,10 @@ var KP=[['가방','bag','#5b5fd6','#eef0fb','▣'],['봉투','env','#e99a4a','#f
 function kpi(){var L=tally(true),h='';KP.forEach(function(k){if(!ALL[k[1]]&&k[1]!=='bag')return;var left=L[k[1]],all=ALL[k[1]];h+='<div class="card k" style="--a:'+k[2]+';--a2:'+k[3]+'"><div><div class="lb">'+k[0]+' 남음</div><div class="v">'+left+'<small> / '+all+'</small></div><div class="s"><b>'+(all-left)+'</b> 완료</div></div><div class="ic">'+k[4]+'</div></div>';});document.getElementById('kpi').innerHTML=h;}
 function refresh(pop){kpi();var r=need(),d=r.filter(function(i){return D[i]}).length,p=r.length?Math.round(d/r.length*100):0;document.getElementById('arc').setAttribute('stroke-dasharray',(p*0.88)+' 88');document.getElementById('pct').textContent=p+'%';document.getElementById('progtxt').textContent=d+' / '+r.length+'곳';document.getElementById('cnt2').textContent='남은 곳 '+(r.length-d);var ok=allDone();document.getElementById('done').style.display=ok?'block':'none';if(ok&&pop)document.getElementById('pop').style.display='flex';}
 document.getElementById('popok').onclick=function(){document.getElementById('pop').style.display='none';};
+var IS1=/^1조/.test(TITLE);
+var camIn=document.createElement('input');camIn.type='file';camIn.accept='image/*';camIn.setAttribute('capture','environment');camIn.style.display='none';document.body.appendChild(camIn);var camName='';
+function openCam(n){camName=n;camIn.value='';try{camIn.click();}catch(e){}}
+camIn.onchange=function(){var f=camIn.files&&camIn.files[0];if(!f)return;var d=new Date(),p=function(x){return('0'+x).slice(-2)};var fn=p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'_'+camName.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'')+'.jpg';var u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},4000);};
 var box=document.getElementById('lists'),card=null,ul=null;
 function newCard(){card=document.createElement('div');card.className='card';ul=document.createElement('ul');card.appendChild(ul);box.appendChild(card);}
 newCard();
@@ -107,7 +111,8 @@ STOPS.forEach(function(s,i){
   li.innerHTML='<div class="no">'+s.no+'</div><div class="info"><div class="nm"></div><div class="ad"></div>'+(s.note?'<div class="nt"></div>':'')+(counts?'<div class="tags"><span class="st">'+(D[i]?'완료':'대기')+'</span></div>':'')+'</div><div class="btns"><button class="go">내비</button>'+(counts?'<button class="ck">완료</button>':'')+'</div>';
   var nm=li.querySelector('.nm');nm.textContent=s.name;if(s.bag){var bg=document.createElement('span');bg.className='bg';bg.textContent='['+s.bag+']';nm.appendChild(bg);}li.querySelector('.ad').textContent=s.addr;if(s.note)li.querySelector('.nt').textContent=s.note;
   li.querySelector('.go').onclick=function(){try{Kakao.Navi.start({name:s.name,x:s.x,y:s.y,coordType:'wgs84'});}catch(e){showErr('내비 실행 오류: '+e.message);}};
-  var ck=li.querySelector('.ck');if(ck)ck.onclick=function(){var before=allDone();D[i]=!D[i];li.classList.toggle('done',!!D[i]);var st=li.querySelector('.st');if(st)st.textContent=D[i]?'완료':'대기';save();refresh(!before);};
+  var cam=IS1&&/가방|봉투/.test(s.bag||'')&&s.g!=='x';
+  var ck=li.querySelector('.ck');if(ck)ck.onclick=function(){var before=allDone();if(cam&&!D[i])openCam(s.name);D[i]=!D[i];li.classList.toggle('done',!!D[i]);var st=li.querySelector('.st');if(st)st.textContent=D[i]?'완료':'대기';save();refresh(!before);};
   ul.appendChild(li);
 });
 (function(){var t=/^2조/.test(TITLE)?'2jo':(/^1조/.test(TITLE)?'1jo':'');if(!t||!STOPS.length)return;var u='d/'+t+'.jpg?v='+encodeURIComponent(TITLE);var im=document.getElementById('mapi');im.onload=function(){document.getElementById('mapc').style.display='block';};im.src=u;document.getElementById('mapa').href=u;})();
