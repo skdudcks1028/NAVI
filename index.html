@@ -58,6 +58,11 @@ li.ex .go{background:#7a7f95;box-shadow:none}
 #pop .box{background:#fff;border-radius:18px;padding:26px 22px 20px;width:82%;max-width:340px;text-align:center}
 #pop .em{font-size:44px}#pop .t{margin-top:8px;font-size:19px;font-weight:800}#pop .s{margin-top:6px;font-size:13px;color:var(--mut)}
 #pop button{margin-top:16px;background:var(--pri);color:#fff;padding:10px 26px}
+#cpop{display:none;position:fixed;inset:0;background:rgba(20,24,40,.55);z-index:11;align-items:center;justify-content:center}
+#cpop .box{background:#fff;border-radius:18px;padding:24px 22px 18px;width:82%;max-width:340px;text-align:center}
+#cpop .t{font-size:18px;font-weight:800}#cpop .s{margin-top:6px;font-size:14px;color:var(--mut)}
+#cpop .bb{display:flex;gap:10px;margin-top:18px}#cpop .bb button{flex:1;padding:11px 0;border-radius:12px;font-weight:800}
+#cpno{background:#eceef4;color:#333}#cpyes{background:#e5484d;color:#fff}
 #mapc{margin-top:18px;padding:12px}#mapc img{width:100%;border-radius:10px;display:block}#mapc .h{font-size:14px;font-weight:800;color:#3a3f52;margin:2px 2px 10px;display:flex;justify-content:space-between}#mapc .h span{font-size:12px;color:var(--mut);font-weight:600}
 #err{display:none;margin:10px 12px 0;border-radius:10px;background:#fff3cd;padding:10px 14px;font-size:13px}
 </style></head><body>
@@ -72,6 +77,7 @@ li.ex .go{background:#7a7f95;box-shadow:none}
  <div id="lists"></div>
  <div class="card" id="mapc" style="display:none"><div class="h">오늘 동선 지도 <span>눌러서 크게 보기</span></div><a id="mapa" target="_blank"><img id="mapi" alt="오늘 동선 지도"></a></div>
 </div>
+<div id="cpop"><div class="box"><div class="t">완료를 취소할까요?</div><div class="s" id="cpname"></div><div class="bb"><button id="cpno">아니요</button><button id="cpyes">취소하기</button></div></div></div>
 <div id="pop"><div class="box"><div class="em">🎉</div><div class="t">오늘 하루도 고생하셨습니다!</div><div class="s">도착 전까지 모든 곳을 완료했어요.<br>조심히 들어가세요.</div><button id="popok">확인</button></div></div>
 <script>
 var KEY="d85bb6d2302f055fbd25f2129e691772";
@@ -85,6 +91,7 @@ var err=document.getElementById('err');function showErr(m){err.style.display='bl
 if(!STOPS.length&&ZH.charAt(0)!=='z')showErr('동선 정보가 없습니다. 1조·2조 주소로 열어 주세요.');
 try{ if(window.Kakao){ if(!Kakao.isInitialized()) Kakao.init(KEY);} else showErr('카카오 SDK를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); }catch(e){showErr('카카오 초기화 오류: '+e.message);}
 var doneKey='naviDone_'+TITLE;var D={};try{D=JSON.parse(localStorage.getItem(doneKey)||'{}')}catch(e){}
+function askUndo(n,yes){var p=document.getElementById('cpop');document.getElementById('cpname').textContent=n;p.style.display='flex';document.getElementById('cpno').onclick=function(){p.style.display='none';};document.getElementById('cpyes').onclick=function(){p.style.display='none';yes();};p.onclick=function(e){if(e.target===p)p.style.display='none';};}
 function save(){try{localStorage.setItem(doneKey,JSON.stringify(D))}catch(e){}}
 function tally(onlyLeft){var r={bag:0,env:0,hoe:0,su:0};STOPS.forEach(function(s,i){if(s.y==null||s.g==='x'||!s.bag)return;if(onlyLeft&&D[i])return;String(s.bag).split(' / ').forEach(function(p){p=p.trim();var m=p.match(/^가방\s*(\d+)$/);if(m)r.bag+=parseInt(m[1]);else if(p==='봉투')r.env++;else if(p==='회수')r.hoe++;else if(p==='수거')r.su++;});});return r;}
 var ALL=tally(false);
@@ -125,7 +132,7 @@ STOPS.forEach(function(s,i){
   var nm=li.querySelector('.nm');nm.textContent=s.name;if(s.bag){var bg=document.createElement('span');bg.className='bg';bg.textContent='['+s.bag+']';nm.appendChild(bg);}li.querySelector('.ad').textContent=s.addr;if(s.note)li.querySelector('.nt').textContent=s.note;
   li.querySelector('.go').onclick=function(){try{Kakao.Navi.start({name:s.name,x:s.x,y:s.y,coordType:'wgs84'});}catch(e){showErr('내비 실행 오류: '+e.message);}};
   var cam=IS1&&/가방|봉투/.test(s.bag||'')&&s.g!=='x';
-  var ck=li.querySelector('.ck');if(ck)ck.onclick=function(){var before=allDone();if(cam&&!D[i])openCam(s.name);D[i]=!D[i];li.classList.toggle('done',!!D[i]);var st=li.querySelector('.st');if(st)st.textContent=D[i]?'완료':'대기';save();refresh(!before);};
+  var ck=li.querySelector('.ck');if(ck)ck.onclick=function(){if(D[i]){askUndo(s.name,function(){D[i]=false;li.classList.remove('done');var st=li.querySelector('.st');if(st)st.textContent='대기';save();refresh(false);});return;}var before=allDone();if(cam)openCam(s.name);D[i]=true;li.classList.toggle('done',!!D[i]);var st=li.querySelector('.st');if(st)st.textContent=D[i]?'완료':'대기';save();refresh(!before);};
   ul.appendChild(li);
 });
 (function(){var t=/^2조/.test(TITLE)?'2jo':(/^1조/.test(TITLE)?'1jo':'');if(!t||!STOPS.length)return;var u='d/'+t+'.jpg?v='+encodeURIComponent(TITLE);var im=document.getElementById('mapi');im.onload=function(){document.getElementById('mapc').style.display='block';};im.src=u;document.getElementById('mapa').href=u;})();
