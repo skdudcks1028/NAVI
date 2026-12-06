@@ -83,12 +83,13 @@ function kpi(){var L=tally(true),h='남은 짐 ';KP.forEach(function(k){if(!ALL[
 function refresh(pop){kpi();var r=need(),d=r.filter(function(i){return D[i]}).length,p=r.length?Math.round(d/r.length*100):0;document.getElementById('barf').style.width=p+'%';document.getElementById('pct').textContent=p+'%';document.getElementById('progtxt').innerHTML=r.length+'곳 중 <b>'+d+'곳</b> 완료';var ok=allDone();document.getElementById('done').style.display=ok?'block':'none';if(ok&&pop)document.getElementById('pop').style.display='flex';}
 document.getElementById('popok').onclick=function(){document.getElementById('pop').style.display='none';};
 var IS1=/^1조/.test(TITLE);
-var camName='',camStream=null,camTrack=null,camTorch=false;
+var camName='',camList=[],camIdx=0,camStream=null,camTrack=null,camTorch=false;
 var cv=document.createElement('div');cv.id='cam';cv.innerHTML='<video id="camv" playsinline autoplay muted></video><div class="ctop"><span id="camn"></span><button id="camx">✕</button></div><div class="cbot"><button id="camt">💡</button><button id="cams"></button><span style="width:52px"></span></div><div id="camf"></div>';document.body.appendChild(cv);
 var cst=document.createElement('style');cst.textContent='#cam{display:none;position:fixed;inset:0;z-index:20;background:#000}#cam video{width:100%;height:100%;object-fit:cover}#cam .ctop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:linear-gradient(rgba(0,0,0,.6),transparent);color:#fff;font-weight:800;font-size:17px}#camx{background:rgba(255,255,255,.2);color:#fff;width:44px;height:44px;border-radius:50%;font-size:20px}#cam .cbot{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;padding:24px 16px 34px;background:linear-gradient(transparent,rgba(0,0,0,.6))}#cams{width:78px;height:78px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.45);background-clip:padding-box}#camt{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);font-size:22px}#camt.on{background:#ffd54a}#camf{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}';document.head.appendChild(cst);
 var camV=document.getElementById('camv');
 function camStop(){try{if(camStream)camStream.getTracks().forEach(function(t){t.stop()});}catch(e){}camStream=null;camTrack=null;camTorch=false;document.getElementById('camt').classList.remove('on');cv.style.display='none';}
-function openCam(n){camName=n;document.getElementById('camn').textContent=n;
+function camLabel(){camName=camList[camIdx];document.getElementById('camn').textContent=camName+(camList.length>1?' ('+(camIdx+1)+'/'+camList.length+')':'');}
+function openCam(n){camList=String(n).split(' / ').map(function(x){return x.trim()}).filter(Boolean);camIdx=0;camLabel();
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showErr('이 브라우저는 카메라를 지원하지 않아요.');return;}
  cv.style.display='block';
  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false}).then(function(st){camStream=st;camTrack=st.getVideoTracks()[0];camV.srcObject=st;camV.play();}).catch(function(e){camStop();showErr('카메라를 열 수 없어요: 크롬 설정에서 카메라 허용을 확인해 주세요. ('+e.name+')');});}
@@ -96,7 +97,7 @@ function camSave(blob){var d=new Date(),p=function(x){return('0'+x).slice(-2)};v
 function camFrame(){return new Promise(function(res){var c=document.createElement('canvas');c.width=camV.videoWidth;c.height=camV.videoHeight;c.getContext('2d').drawImage(camV,0,0);c.toBlob(res,'image/jpeg',0.9);});}
 document.getElementById('cams').onclick=function(){if(!camTrack)return;var f=document.getElementById('camf');f.style.opacity=.8;setTimeout(function(){f.style.opacity=0},180);
  var pr;try{pr=(window.ImageCapture&&!camTorch)?new ImageCapture(camTrack).takePhoto().catch(camFrame):camFrame();}catch(e){pr=camFrame();}
- pr.then(function(b){if(b)camSave(b);camStop();});};
+ pr.then(function(b){if(b)camSave(b);camIdx++;if(camIdx<camList.length)camLabel();else camStop();});};
 document.getElementById('camx').onclick=camStop;
 document.getElementById('camt').onclick=function(){if(!camTrack)return;camTorch=!camTorch;camTrack.applyConstraints({advanced:[{torch:camTorch}]}).then(function(){document.getElementById('camt').classList.toggle('on',camTorch);}).catch(function(){camTorch=false;showErr('이 폰은 손전등을 지원하지 않아요.');});};
 var box=document.getElementById('lists'),card=null,ul=null;
