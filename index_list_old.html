@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>카카오내비 동선</title>
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.1.0/kakao.min.js" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#f2f3f5;--navy:#16203a;--ink:#1a1f2b;--mut:#5d6377;--line:#e3e5ea;--pri:#23408e;--ok:#2e7d55;--warn:#b8471f}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:3;background:var(--navy);color:#fff;padding:14px 16px 14px}
+header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.3px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:15px;font-weight:700}
+.sum b{font-size:20px}
+.bar{margin-top:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:4px}
+.left{margin-top:10px;font-size:14px;color:#c8cde0}
+.left b{color:#fff;font-weight:800;margin-right:10px}
+.wrap{padding:12px 10px 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px}
+ul{list-style:none;margin:0;padding:0}
+li.row{display:flex;gap:10px;align-items:center;padding:14px 12px;border-bottom:1px solid var(--line)}
+li.row:last-child{border-bottom:0}
+.no{flex:0 0 32px;font-weight:800;font-size:18px;color:var(--ink);text-align:center}
+li.ex .no{color:#9a9db0}
+.info{flex:1;min-width:0}
+.nm{font-weight:800;font-size:17px;line-height:1.35}
+.ad{font-size:14.5px;color:var(--mut);margin-top:3px}
+.nt{font-size:14.5px;color:var(--warn);margin-top:4px;font-weight:700}
+.tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;background:#e9edf7;color:var(--pri)}
+.tag.hoe,.tag.su{background:#e7f1ec;color:#22603f}
+li.done .nm,li.done .ad,li.done .tags,li.done .nt{opacity:.4}
+.btns{display:flex;flex-direction:column;gap:6px}
+button{font-family:inherit;border:0;border-radius:8px;font-weight:800}
+.go{background:var(--pri);color:#fff;min-height:48px;padding:0 18px;font-size:16px}
+.ck{background:#fff;color:var(--ink);border:1.5px solid #c9cdd8;min-height:44px;padding:0 12px;font-size:15px}
+li.done .ck{background:var(--ok);color:#fff;border-color:var(--ok)}
+li.ex .go{background:#6b7086}
+button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.sec{margin:18px 4px 8px;font-size:15px;font-weight:800;color:#3a3f52}
+#done{display:none;margin-bottom:10px;padding:14px;border-radius:8px;background:var(--ok);color:#fff;font-weight:800;text-align:center}
+#pop{display:none;position:fixed;inset:0;background:rgba(20,24,40,.55);z-index:10;align-items:center;justify-content:center}
+#pop .box{background:#fff;border-radius:12px;padding:24px 22px 20px;width:82%;max-width:340px;text-align:center}
+#pop .t{font-size:19px;font-weight:800}#pop .s{margin-top:6px;font-size:14px;color:var(--mut)}
+#pop button{margin-top:16px;background:var(--pri);color:#fff;min-height:44px;padding:0 28px;font-size:15px}
+#cpop{display:none;position:fixed;inset:0;background:rgba(20,24,40,.55);z-index:11;align-items:center;justify-content:center}
+#cpop .box{background:#fff;border-radius:12px;padding:24px 22px 18px;width:82%;max-width:340px;text-align:center}
+#cpop .t{font-size:18px;font-weight:800}#cpop .s{margin-top:6px;font-size:15px;color:var(--mut)}
+#cpop .bb{display:flex;gap:10px;margin-top:18px}#cpop .bb button{flex:1;min-height:46px;font-size:15px}
+#cpno{background:#eceef4;color:#333}#cpyes{background:#d93a3f;color:#fff}
+#mapc{margin-top:18px;padding:12px}#mapc img{width:100%;border-radius:6px;display:block}#mapc .h{font-size:15px;font-weight:800;color:#3a3f52;margin:2px 2px 10px;display:flex;justify-content:space-between}#mapc .h span{font-size:13px;color:var(--mut);font-weight:600}
+#err{display:none;margin:10px 12px 0;border-radius:8px;background:#fff3cd;padding:10px 14px;font-size:14px}
+</style></head><body>
+<header><h1 id="ttl">카카오내비 동선</h1><div class="sum"><span id="progtxt"></span><span id="pct"></span></div><div class="bar"><i id="barf"></i></div><div class="left" id="kpi"></div></header>
+<div id="err"></div>
+<div class="wrap">
+ <div id="done">오늘 하루도 고생하셨습니다</div>
+ <div id="lists"></div>
+ <div class="card" id="mapc" style="display:none"><div class="h">오늘 동선 지도 <span>눌러서 크게 보기</span></div><a id="mapa" target="_blank"><img id="mapi" alt="오늘 동선 지도"></a></div>
+</div>
+<div id="cpop"><div class="box"><div class="t">완료를 취소할까요?</div><div class="s" id="cpname"></div><div class="bb"><button id="cpno">아니요</button><button id="cpyes">취소하기</button></div></div></div>
+<div id="pop"><div class="box"><div class="t">오늘 하루도 고생하셨습니다!</div><div class="s">도착 전까지 모든 곳을 완료했어요.<br>조심히 들어가세요.</div><button id="popok">확인</button></div></div>
+<script>
+var KEY="d85bb6d2302f055fbd25f2129e691772";
+var STOPS=[],TITLE='카카오내비 동선';
+var ZH=location.hash.slice(1);
+if(ZH.charAt(0)==='z'&&window.DecompressionStream){(function(){try{var b=atob(ZH.slice(1).replace(/-/g,'+').replace(/_/g,'/'));var u=new Uint8Array(b.length);for(var q=0;q<b.length;q++)u[q]=b.charCodeAt(q);
+new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(function(ab){var by=new Uint8Array(ab),bin='';for(var q=0;q<by.length;q++)bin+=String.fromCharCode(by[q]);location.replace('#'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));location.reload();});}catch(e){}})();}
+try{var raw=decodeURIComponent(location.hash.slice(1));var b=atob(raw.replace(/-/g,'+').replace(/_/g,'/'));var j=JSON.parse(decodeURIComponent(escape(b)));TITLE=j.t;STOPS=j.s.map(function(a){return {no:a[0],name:a[1],bag:a[2],addr:a[3],note:a[4],y:a[5],x:a[6],g:a[7]||''}});}catch(e){}
+document.getElementById('ttl').textContent=TITLE;document.title=TITLE;
+var err=document.getElementById('err');function showErr(m){err.style.display='block';err.textContent=m;}
+if(!STOPS.length&&ZH.charAt(0)!=='z')showErr('동선 정보가 없습니다. 1조·2조 주소로 열어 주세요.');
+try{ if(window.Kakao){ if(!Kakao.isInitialized()) Kakao.init(KEY);} else showErr('카카오 SDK를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); }catch(e){showErr('카카오 초기화 오류: '+e.message);}
+var doneKey='naviDone_'+TITLE;var D={};try{D=JSON.parse(localStorage.getItem(doneKey)||'{}')}catch(e){}
+function askUndo(n,yes){var p=document.getElementById('cpop');document.getElementById('cpname').textContent=n;p.style.display='flex';document.getElementById('cpno').onclick=function(){p.style.display='none';};document.getElementById('cpyes').onclick=function(){p.style.display='none';yes();};p.onclick=function(e){if(e.target===p)p.style.display='none';};}
+function save(){try{localStorage.setItem(doneKey,JSON.stringify(D))}catch(e){}}
+function tally(onlyLeft){var r={bag:0,env:0,hoe:0,su:0};STOPS.forEach(function(s,i){if(s.y==null||s.g==='x'||!s.bag)return;if(onlyLeft&&D[i])return;String(s.bag).split(' / ').forEach(function(p){p=p.trim();var m=p.match(/^가방\s*(\d+)$/);if(m)r.bag+=parseInt(m[1]);else if(p==='봉투')r.env++;else if(p==='회수')r.hoe++;else if(p==='수거')r.su++;});});return r;}
+var ALL=tally(false);
+var endIdx=-1;STOPS.forEach(function(s,i){if(s.no==='도착'&&endIdx<0)endIdx=i;});
+function need(){var r=[];STOPS.forEach(function(s,i){if(s.y!=null&&s.g!=='x'&&s.bag&&(endIdx<0||i<endIdx))r.push(i);});return r;}
+function allDone(){var r=need();return r.length>0&&r.every(function(i){return D[i];});}
+var KP=[['가방','bag','#5b5fd6','#eef0fb','▣'],['봉투','env','#e99a4a','#fdf1e4','✉'],['회수','hoe','#3fb8ae','#e6f6f4','↺'],['수거','su','#e2508c','#fde9f1','⬆']];
+function kpi(){var L=tally(true),h='남은 짐 ';KP.forEach(function(k){if(!ALL[k[1]])return;h+=k[0]+' <b>'+L[k[1]]+'</b>';});document.getElementById('kpi').innerHTML=h;}
+function refresh(pop){kpi();var r=need(),d=r.filter(function(i){return D[i]}).length,p=r.length?Math.round(d/r.length*100):0;document.getElementById('barf').style.width=p+'%';document.getElementById('pct').textContent=p+'%';document.getElementById('progtxt').innerHTML=r.length+'곳 중 <b>'+d+'곳</b> 완료';var ok=allDone();document.getElementById('done').style.display=ok?'block':'none';if(ok&&pop)document.getElementById('pop').style.display='flex';}
+document.getElementById('popok').onclick=function(){document.getElementById('pop').style.display='none';};
+var IS1=/^1조/.test(TITLE);
+var camName='',camList=[],camIdx=0,camStream=null,camTrack=null,camTorch=false;
+var cv=document.createElement('div');cv.id='cam';cv.innerHTML='<video id="camv" playsinline autoplay muted></video><div class="ctop"><span id="camn"></span><button id="camx">✕</button></div><div class="cbot"><button id="camt">💡</button><button id="cams"></button><span style="width:52px"></span></div><div id="camf"></div>';document.body.appendChild(cv);
+var cst=document.createElement('style');cst.textContent='#cam{display:none;position:fixed;inset:0;z-index:20;background:#000}#cam video{width:100%;height:100%;object-fit:cover}#cam .ctop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:linear-gradient(rgba(0,0,0,.6),transparent);color:#fff;font-weight:800;font-size:17px}#camx{background:rgba(255,255,255,.2);color:#fff;width:44px;height:44px;border-radius:50%;font-size:20px}#cam .cbot{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;padding:24px 16px 34px;background:linear-gradient(transparent,rgba(0,0,0,.6))}#cams{width:78px;height:78px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.45);background-clip:padding-box}#camt{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);font-size:22px}#camt.on{background:#ffd54a}#camf{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}';document.head.appendChild(cst);
+var camV=document.getElementById('camv');
+function camStop(){try{if(camStream)camStream.getTracks().forEach(function(t){t.stop()});}catch(e){}camStream=null;camTrack=null;camTorch=false;document.getElementById('camt').classList.remove('on');cv.style.display='none';}
+function camLabel(){camName=camList[camIdx];document.getElementById('camn').textContent=camName+(camList.length>1?' ('+(camIdx+1)+'/'+camList.length+')':'');}
+function openCam(n){camList=String(n).split(' / ').map(function(x){return x.trim()}).filter(Boolean);camIdx=0;camLabel();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showErr('이 브라우저는 카메라를 지원하지 않아요.');return;}
+ cv.style.display='block';
+ navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false}).then(function(st){camStream=st;camTrack=st.getVideoTracks()[0];camV.srcObject=st;camV.play();}).catch(function(e){camStop();showErr('카메라를 열 수 없어요: 크롬 설정에서 카메라 허용을 확인해 주세요. ('+e.name+')');});}
+function camSave(blob){var d=new Date(),p=function(x){return('0'+x).slice(-2)};var fn=p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'_'+camName.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'')+'.jpg';var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},4000);}
+function camFrame(){return new Promise(function(res){var c=document.createElement('canvas');c.width=camV.videoWidth;c.height=camV.videoHeight;c.getContext('2d').drawImage(camV,0,0);c.toBlob(res,'image/jpeg',0.9);});}
+document.getElementById('cams').onclick=function(){if(!camTrack)return;var f=document.getElementById('camf');f.style.opacity=.8;setTimeout(function(){f.style.opacity=0},180);
+ var pr;try{pr=(window.ImageCapture&&!camTorch)?new ImageCapture(camTrack).takePhoto().catch(camFrame):camFrame();}catch(e){pr=camFrame();}
+ pr.then(function(b){if(b)camSave(b);camIdx++;if(camIdx<camList.length)camLabel();else camStop();});};
+document.getElementById('camx').onclick=camStop;
+document.getElementById('camt').onclick=function(){if(!camTrack)return;camTorch=!camTorch;camTrack.applyConstraints({advanced:[{torch:camTorch}]}).then(function(){document.getElementById('camt').classList.toggle('on',camTorch);}).catch(function(){camTorch=false;showErr('이 폰은 손전등을 지원하지 않아요.');});};
+var box=document.getElementById('lists'),card=null,ul=null;
+function newCard(){card=document.createElement('div');card.className='card';ul=document.createElement('ul');card.appendChild(ul);box.appendChild(card);}
+newCard();
+STOPS.forEach(function(s,i){
+  if(s.y==null){var h=document.createElement('div');h.className='sec';h.textContent=s.name.replace(/─/g,'').trim();box.appendChild(h);newCard();return;}
+  var pk=/회수|수거/.test(s.bag||'')&&!/가방|봉투/.test(s.bag||'');
+  var li=document.createElement('li');li.className='row'+(s.g==='x'?' ex':'')+(pk?' pk':'')+(D[i]?' done':'');
+  var tags='';String(s.bag||'').split(' / ').forEach(function(p){p=p.trim();if(!p)return;var c=p==='회수'?'hoe':p==='수거'?'su':p==='봉투'?'env':'';tags+='<span class="tag '+c+'">'+p+'</span>';});
+  var counts=s.bag&&s.g!=='x';
+  li.innerHTML='<div class="no">'+s.no+'</div><div class="info"><div class="nm"></div><div class="ad"></div>'+(s.note?'<div class="nt"></div>':'')+(tags?'<div class="tags">'+tags+'</div>':'')+'</div><div class="btns"><button class="go">내비</button>'+(counts?'<button class="ck">'+(D[i]?'완료됨':'완료')+'</button>':'')+'</div>';
+  var nm=li.querySelector('.nm');nm.textContent=s.name;li.querySelector('.ad').textContent=s.addr;if(s.note)li.querySelector('.nt').textContent=s.note;
+  li.querySelector('.go').onclick=function(){try{Kakao.Navi.start({name:s.name,x:s.x,y:s.y,coordType:'wgs84'});}catch(e){showErr('내비 실행 오류: '+e.message);}};
+  var cam=IS1&&/가방|봉투/.test(s.bag||'')&&s.g!=='x';
+  var ck=li.querySelector('.ck');if(ck)ck.onclick=function(){if(D[i]){askUndo(s.name,function(){D[i]=false;li.classList.remove('done');ck.textContent='완료';save();refresh(false);});return;}var before=allDone();if(cam)openCam(s.name);D[i]=true;li.classList.add('done');ck.textContent='완료됨';save();refresh(!before);};
+  ul.appendChild(li);
+});
+(function(){var t=/^2조/.test(TITLE)?'2jo':(/^1조/.test(TITLE)?'1jo':'');if(!t||!STOPS.length)return;var u='d/'+t+'.jpg?v='+encodeURIComponent(TITLE);var im=document.getElementById('mapi');im.onload=function(){document.getElementById('mapc').style.display='block';};im.src=u;document.getElementById('mapa').href=u;})();
+refresh(false);
+window.addEventListener('hashchange',function(){location.reload();});
+</script></body></html>
