@@ -154,6 +154,7 @@ function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return
 
 function tally(onlyLeft){var r={bag:0,env:0,hoe:0,su:0};STOPS.forEach(function(s,i){if(s.y==null||s.g==='x'||!s.bag)return;if(onlyLeft&&D[i])return;String(s.bag).split(' / ').forEach(function(p){p=p.trim();var m=p.match(/^가방\s*(\d+)$/);if(m)r.bag+=parseInt(m[1]);else if(p==='봉투')r.env++;else if(p==='회수')r.hoe++;else if(p==='수거')r.su++;});});return r;}
 var ALL=tally(false);
+var startIdx=-1;STOPS.forEach(function(s,i){if(s.no==='출발'&&s.y!=null&&startIdx<0)startIdx=i;});
 var endIdx=-1;STOPS.forEach(function(s,i){if(s.no==='도착'&&endIdx<0)endIdx=i;});
 function need(){var r=[];STOPS.forEach(function(s,i){if(s.y!=null&&s.g!=='x'&&s.bag&&(endIdx<0||i<endIdx))r.push(i);});return r;}
 function allDone(){var r=need();return r.length>0&&r.every(function(i){return D[i];});}
@@ -170,6 +171,7 @@ function askUndo(n,yes){var p=$('cpop');$('cpname').textContent=n;p.style.displa
 var IS1=/^1조/.test(TITLE);
 function toggle(i){var s=STOPS[i];
  if(D[i]){askUndo(s.name,function(){D[i]=false;save();render(false);});return;}
+ if(i===startIdx){D[i]=true;save();render(false);window.scrollTo({top:0,behavior:'smooth'});return;}
  var before=allDone();var cam=IS1&&/가방|봉투/.test(s.bag||'')&&s.g!=='x';
  if(cam)openCam(s.name);D[i]=true;save();render(!before);}
 
@@ -182,6 +184,10 @@ function render(pop){
   (e?'<div class="acts"><button class="big go">'+I.nav+'퇴근 내비 시작</button></div><div class="home">'+esc(e.addr)+'</div>':'');
   if(e)nx.querySelector('.go').onclick=function(){navi(e)};
   if(pop&&nx.scrollIntoView)window.scrollTo({top:0,behavior:'smooth'});}
+ else if(startIdx>=0&&!D[startIdx]){var s0=STOPS[startIdx];n=startIdx;nx.style.display='block';nx.className='';
+  nx.innerHTML='<div class="top">출발 전<b>출발</b></div><div class="nm">'+esc(s0.name)+' 출발</div><div class="ad">'+esc(s0.addr)+'</div>'+noteHtml(s0.note)+
+  '<div class="acts"><button class="big go">'+I.nav+'내비 시작</button><button class="big ck">'+I.ck+'출발</button></div>';
+  nx.querySelector('.go').onclick=function(){navi(s0)};nx.querySelector('.ck').onclick=function(){toggle(startIdx)};}
  else if(n<0){nx.style.display='none';}else{var s=STOPS[n];nx.style.display='block';nx.className='';
   nx.innerHTML='<div class="top">다음 목적지<b>'+esc(s.no)+'번</b></div><div class="nm">'+esc(s.name)+'</div><div class="ad">'+esc(s.addr)+'</div>'+noteHtml(s.note)+tagsHtml(s.bag)+
   '<div class="acts"><button class="big go">'+I.nav+'내비 시작</button><button class="big ck">'+I.ck+'완료</button></div>';
@@ -193,11 +199,11 @@ function render(pop){
  STOPS.forEach(function(s,i){
   if(s.y==null){var h=document.createElement('div');h.className='sec';h.textContent=s.name.replace(/─/g,'').trim();box.appendChild(h);newList();return;}
   if(first){if(!box.firstChild||box.lastChild.className!=='list'){var h0=document.createElement('div');h0.className='sec';h0.textContent='전체 동선';box.appendChild(h0);newList();}first=false;}
-  var counts=s.bag&&s.g!=='x';
-  var row=document.createElement('div');row.className='row'+(s.g==='x'?' ex':'')+(D[i]&&counts?' done':'')+(i===n?' cur':'');
+  var counts=s.bag&&s.g!=='x';var isSt=i===startIdx;
+  var row=document.createElement('div');row.className='row'+(s.g==='x'?' ex':'')+(D[i]&&(counts||isSt)?' done':'')+(i===n?' cur':'');
   var isNum=/^\d+$/.test(String(s.no));
   row.innerHTML='<div class="no'+(isNum?'':' txt')+'">'+esc(s.no)+'</div><div class="info"><div class="nm">'+esc(s.name)+'</div><div class="ad">'+esc(s.addr)+'</div>'+noteHtml(s.note)+tagsHtml(s.bag)+'</div>'+
-   '<div class="btns"><button class="ib go" aria-label="'+esc(s.name)+' 내비">'+I.nav+'</button>'+(counts?'<button class="ib ck" aria-label="'+esc(s.name)+(D[i]?' 완료 취소':' 완료')+'">'+I.ck+'</button>':'')+'</div>';
+   '<div class="btns"><button class="ib go" aria-label="'+esc(s.name)+' 내비">'+I.nav+'</button>'+((counts||isSt)?'<button class="ib ck" aria-label="'+esc(s.name)+(D[i]?' 완료 취소':' 완료')+'">'+I.ck+'</button>':'')+'</div>';
   row.querySelector('.go').onclick=function(){navi(s)};
   var ck=row.querySelector('.ck');if(ck)ck.onclick=function(){toggle(i)};
   ul.appendChild(row);
