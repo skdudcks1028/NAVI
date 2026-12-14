@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1B2430">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>카카오내비 동선</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.1.0/kakao.min.js" crossorigin="anonymous"></script>
@@ -133,6 +134,16 @@ new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate
 try{var raw=decodeURIComponent(location.hash.slice(1));var b=atob(raw.replace(/-/g,'+').replace(/_/g,'/'));var j=JSON.parse(decodeURIComponent(escape(b)));TITLE=j.t;STOPS=j.s.map(function(a){return {no:a[0],name:a[1],bag:a[2],addr:a[3],note:a[4],y:a[5],x:a[6],g:a[7]||''}});}catch(e){}
 function $(id){return document.getElementById(id)}
 $('ttl').textContent=TITLE;document.title=TITLE;
+/* 앱 설치(PWA): 1조·2조에 맞는 앱 정보 연결 + 앱 다시 열 때 최신 동선 확인 */
+var GRP=/^2조/.test(TITLE)?'2jo':(/^1조/.test(TITLE)?'1jo':'');
+if(ZH.charAt(0)==='z'){try{sessionStorage.setItem('naviPendZ',ZH)}catch(e){}}
+else if(GRP){try{var pz=sessionStorage.getItem('naviPendZ');if(pz){localStorage.setItem('naviZ_'+GRP,pz);sessionStorage.removeItem('naviPendZ');}}catch(e){}}
+if(GRP){var ml=document.createElement('link');ml.rel='manifest';ml.href=GRP+'/manifest.json';document.head.appendChild(ml);
+ var al=document.createElement('link');al.rel='apple-touch-icon';al.href='icons/'+GRP+'-180.png';document.head.appendChild(al);}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||!GRP)return;
+ fetch('d/'+GRP+'.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(s){s=(s||'').trim();var old;try{old=localStorage.getItem('naviZ_'+GRP)}catch(e){}
+  if(s&&old&&s!==old){try{localStorage.setItem('naviZ_'+GRP,s)}catch(e){}location.replace('#'+s);}}).catch(function(){});});
 var err=$('err');function showErr(m){err.style.display='block';err.textContent=m;}
 if(!STOPS.length&&ZH.charAt(0)!=='z')showErr('동선 정보가 없습니다. 1조·2조 주소로 열어 주세요.');
 try{ if(window.Kakao){ if(!Kakao.isInitialized()) Kakao.init(KEY);} else showErr('카카오 SDK를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); }catch(e){showErr('카카오 초기화 오류: '+e.message);}
