@@ -3,7 +3,7 @@
   "name": "1조 동선 (카카오내비)",
   "short_name": "1조 동선",
   "start_url": "./",
-  "scope": "../",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#1B2430",

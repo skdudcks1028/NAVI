@@ -128,7 +128,9 @@ header{position:sticky;top:0;z-index:3;background:var(--head);color:#fff;padding
 <script>
 var KEY="d85bb6d2302f055fbd25f2129e691772";
 var STOPS=[],TITLE='카카오내비 동선';
+var DIRG=(location.pathname.match(/\/(1jo|2jo)\/(index\.html)?$/)||[])[1]||'';var P=DIRG?'../':'';
 var ZH=location.hash.slice(1);
+if(DIRG&&!ZH){fetch(P+'d/'+DIRG+'.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(s){s=s.trim();if(!s)throw 0;try{localStorage.setItem('naviZ_'+DIRG,s)}catch(e){}location.replace('#'+s);}).catch(function(){var e=document.getElementById('err');e.style.display='block';e.textContent='오늘 동선이 아직 올라오지 않았어요.';});}
 if(ZH.charAt(0)==='z'&&window.DecompressionStream){(function(){try{var b=atob(ZH.slice(1).replace(/-/g,'+').replace(/_/g,'/'));var u=new Uint8Array(b.length);for(var q=0;q<b.length;q++)u[q]=b.charCodeAt(q);
 new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(function(ab){var by=new Uint8Array(ab),bin='';for(var q=0;q<by.length;q++)bin+=String.fromCharCode(by[q]);location.replace('#'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));location.reload();});}catch(e){}})();}
 try{var raw=decodeURIComponent(location.hash.slice(1));var b=atob(raw.replace(/-/g,'+').replace(/_/g,'/'));var j=JSON.parse(decodeURIComponent(escape(b)));TITLE=j.t;STOPS=j.s.map(function(a){return {no:a[0],name:a[1],bag:a[2],addr:a[3],note:a[4],y:a[5],x:a[6],g:a[7]||''}});}catch(e){}
@@ -138,14 +140,12 @@ $('ttl').textContent=TITLE;document.title=TITLE;
 var GRP=/^2조/.test(TITLE)?'2jo':(/^1조/.test(TITLE)?'1jo':'');
 if(ZH.charAt(0)==='z'){try{sessionStorage.setItem('naviPendZ',ZH)}catch(e){}}
 else if(GRP){try{var pz=sessionStorage.getItem('naviPendZ');if(pz){localStorage.setItem('naviZ_'+GRP,pz);sessionStorage.removeItem('naviPendZ');}}catch(e){}}
-if(GRP){var ml=document.createElement('link');ml.rel='manifest';ml.href=GRP+'/manifest.json';document.head.appendChild(ml);
- var al=document.createElement('link');al.rel='apple-touch-icon';al.href='icons/'+GRP+'-180.png';document.head.appendChild(al);}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register(P+'sw.js',{scope:P||'./'}).catch(function(){});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||!GRP)return;
- fetch('d/'+GRP+'.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(s){s=(s||'').trim();var old;try{old=localStorage.getItem('naviZ_'+GRP)}catch(e){}
+ fetch(P+'d/'+GRP+'.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(s){s=(s||'').trim();var old;try{old=localStorage.getItem('naviZ_'+GRP)}catch(e){}
   if(s&&old&&s!==old){try{localStorage.setItem('naviZ_'+GRP,s)}catch(e){}location.replace('#'+s);}}).catch(function(){});});
 var err=$('err');function showErr(m){err.style.display='block';err.textContent=m;}
-if(!STOPS.length&&ZH.charAt(0)!=='z')showErr('동선 정보가 없습니다. 1조·2조 주소로 열어 주세요.');
+if(!STOPS.length&&ZH&&ZH.charAt(0)!=='z'||!STOPS.length&&!ZH&&!DIRG)showErr('동선 정보가 없습니다. 1조·2조 주소로 열어 주세요.');
 try{ if(window.Kakao){ if(!Kakao.isInitialized()) Kakao.init(KEY);} else showErr('카카오 SDK를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); }catch(e){showErr('카카오 초기화 오류: '+e.message);}
 var doneKey='naviDone_'+TITLE;var D={};try{D=JSON.parse(localStorage.getItem(doneKey)||'{}')}catch(e){}
 function save(){try{localStorage.setItem(doneKey,JSON.stringify(D))}catch(e){}}
@@ -240,7 +240,7 @@ $('cams').onclick=function(){if(!camTrack)return;var f=$('camf');f.style.opacity
 $('camx').onclick=camStop;
 $('camt').onclick=function(){if(!camTrack)return;camTorch=!camTorch;camTrack.applyConstraints({advanced:[{torch:camTorch}]}).then(function(){$('camt').classList.toggle('on',camTorch);}).catch(function(){camTorch=false;showErr('이 폰은 손전등을 지원하지 않아요.');});};
 
-(function(){var t=/^2조/.test(TITLE)?'2jo':(/^1조/.test(TITLE)?'1jo':'');if(!t||!STOPS.length)return;var u='d/'+t+'.jpg?v='+encodeURIComponent(TITLE);var im=$('mapi');im.onload=function(){$('mapc').style.display='block';};im.src=u;$('mapa').href=u;})();
+(function(){var t=/^2조/.test(TITLE)?'2jo':(/^1조/.test(TITLE)?'1jo':'');if(!t||!STOPS.length)return;var u=P+'d/'+t+'.jpg?v='+encodeURIComponent(TITLE);var im=$('mapi');im.onload=function(){$('mapc').style.display='block';};im.src=u;$('mapa').href=u;})();
 render(false);
 window.addEventListener('hashchange',function(){location.reload();});
 </script></body></html>
