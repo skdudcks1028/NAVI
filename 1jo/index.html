@@ -141,6 +141,8 @@ function $(id){return document.getElementById(id)}
 $('ttl').textContent=TITLE;document.title=TITLE;
 /* 앱 설치(PWA): 1조·2조에 맞는 앱 정보 연결 + 앱 다시 열 때 최신 동선 확인 */
 var GRP=/^2조/.test(TITLE)?'2jo':(/^1조/.test(TITLE)?'1jo':'');
+/* 예전 주소(/NAVI/#…)로 열면 1조·2조 앱 주소로 옮겨 줌 → 설치 가능 */
+if(GRP&&!DIRG){location.replace(GRP+'/'+location.hash);}
 if(ZH.charAt(0)==='z'){try{sessionStorage.setItem('naviPendZ',ZH)}catch(e){}}
 else if(GRP){try{var pz=sessionStorage.getItem('naviPendZ');if(pz){localStorage.setItem('naviZ_'+GRP,pz);sessionStorage.removeItem('naviPendZ');}}catch(e){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register(P+'sw.js',{scope:P||'./'}).catch(function(){});
