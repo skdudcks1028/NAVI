@@ -195,6 +195,31 @@ function toggle(i){var s=STOPS[i];
  var before=allDone();var cam=IS1&&/가방|봉투/.test(s.bag||'')&&s.g!=='x';
  if(cam)openCam(s.name);D[i]=true;save();render(!before);}
 
+/* 전부 완료 축하 컨페티 (라이브러리 없이 캔버스) */
+function confetti(){
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ try{if(navigator.vibrate)navigator.vibrate([60,40,60]);}catch(e){}
+ var c=document.createElement('canvas'),x=c.getContext('2d'),dpr=Math.min(window.devicePixelRatio||1,2);
+ var W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;
+ c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30';
+ document.body.appendChild(c);x.scale(dpr,dpr);
+ var COL=['#7FD3A4','#F2B705','#FFFFFF','#4C7DF0','#F06B4F','#B98CF5'],P=[];
+ function burst(ox,oy,ang,spread,n,spd){for(var k=0;k<n;k++){var a=(ang+(Math.random()-.5)*spread)*Math.PI/180,v=spd*(.55+Math.random()*.6);
+  P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,
+  t:Math.random()*6.28,c:COL[k%COL.length],round:Math.random()<.3,life:0});}}
+ var sp=Math.max(W,H)/42;
+ burst(0,H*.95,-60,40,70,sp);burst(W,H*.95,-120,40,70,sp);
+ setTimeout(function(){burst(W*.5,H*.35,-90,360,60,sp*.6);},350);
+ var t0=performance.now();
+ (function f(now){var el=now-t0;x.clearRect(0,0,W,H);
+  for(var k=P.length-1;k>=0;k--){var p=P[k];p.life++;p.vy+=.28;p.vx*=.985;p.vy*=.985;p.x+=p.vx+Math.sin(p.t+=.08)*.6;p.y+=p.vy;p.r+=p.vr;
+   if(p.y>H+30){P.splice(k,1);continue;}
+   x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=el>3200?Math.max(0,1-(el-3200)/800):1;x.fillStyle=p.c;
+   if(p.round){x.beginPath();x.arc(0,0,p.w/2,0,6.28);x.fill();}else{x.scale(1,Math.cos(p.t));x.fillRect(-p.w/2,-p.h/2,p.w,p.h);}
+   x.restore();}
+  if(el<4000&&P.length)requestAnimationFrame(f);else c.remove();})(t0);
+}
+
 function render(pop){
  kpi();var r=need(),d=r.filter(function(i){return D[i]}).length,p=r.length?Math.round(d/r.length*100):0;
  $('dn').textContent=d;$('tot').textContent='/ '+r.length+'곳 완료';$('pct').textContent=p+'%';$('barf').style.width=p+'%';
@@ -203,7 +228,7 @@ function render(pop){
   nx.innerHTML='<div class="badge">'+I.ck+'</div><div class="nm">오늘 하루도 고생하셨습니다</div><div class="ad">'+r.length+'곳 모두 완료했어요. 조심히 들어가세요.</div>'+
   (e?'<div class="acts"><button class="big go">'+I.nav+'퇴근 내비 시작</button></div><div class="home">'+esc(e.addr)+'</div>':'');
   if(e)nx.querySelector('.go').onclick=function(){navi(e)};
-  if(pop&&nx.scrollIntoView)window.scrollTo({top:0,behavior:'smooth'});}
+  if(pop){window.scrollTo({top:0,behavior:'smooth'});setTimeout(confetti,250);}}
  else if(startIdx>=0&&!D[startIdx]){var s0=STOPS[startIdx];n=startIdx;nx.style.display='block';nx.className='';
   nx.innerHTML='<div class="top">출발 전<b>출발</b></div><div class="nm">'+esc(s0.name)+' 출발</div><div class="ad">'+esc(s0.addr)+'</div>'+noteHtml(s0.note)+
   '<div class="acts"><button class="big go">'+I.nav+'내비 시작</button><button class="big ck">'+I.ck+'출발</button></div>';
