@@ -231,7 +231,7 @@ function render(pop){
   '<div class="acts"><button class="big go">'+I.nav+'내비 시작</button><button class="big ck">'+I.ck+'출발</button></div>';
   nx.querySelector('.go').onclick=function(){navi(s0)};nx.querySelector('.ck').onclick=function(){toggle(startIdx)};}
  else if(n<0){nx.style.display='none';}else{var s=STOPS[n];nx.style.display='block';nx.className='';
-  nx.innerHTML='<div class="top">다음 목적지<b>'+esc(s.no)+'번</b></div><div class="nm">'+esc(s.name)+'</div><div class="ad">'+esc(s.addr)+'</div>'+noteHtml(s.note)+tagsHtml(s.bag)+
+  nx.innerHTML='<div class="top">다음 목적지<b>'+esc(s.no)+(/^[\d·]+$/.test(String(s.no))?'번':'')+'</b></div><div class="nm">'+esc(s.name)+'</div><div class="ad">'+esc(s.addr)+'</div>'+noteHtml(s.note)+tagsHtml(s.bag)+
   '<div class="acts"><button class="big go">'+I.nav+'내비 시작</button><button class="big ck">'+I.ck+'완료</button></div>';
   nx.querySelector('.go').onclick=function(){navi(s)};nx.querySelector('.ck').onclick=function(){toggle(n)};}
  $('tot').textContent=ok?'/ '+r.length+'곳 모두 완료':'/ '+r.length+'곳 완료';
