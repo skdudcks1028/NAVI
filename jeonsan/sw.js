@@ -1,5 +1,5 @@
-// 보험집합소 전산 바로가기 앱 — 항상 최신(네트워크 우선)
-var C='jeonsan-v1';
+// 보험집합소 바로가기 앱 — 항상 최신(네트워크 우선)
+var C='jeonsan-v2';
 self.addEventListener('install',function(e){self.skipWaiting();});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});
 self.addEventListener('fetch',function(e){
