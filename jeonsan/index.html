@@ -25,12 +25,14 @@ ol{text-align:left;font-size:14px;line-height:1.8;margin-top:24px;opacity:.9;pad
 <body>
 <img src="../icons/jeonsan-192.png" alt="">
 <div id="go" class="hide">
-  <h1>전산 여는 중</h1>
-  <a class="btn" id="goBtn" href="#">안 열리면 누르기</a>
+  <h1 id="goT">전산 여는 중</h1>
+  <a class="btn" id="goBtn" href="#">크롬으로 열기</a>
+  <p id="goP">Claude 앱으로 열렸다면 위 버튼을 눌러 주세요.<br>다음부터는 크롬으로만 열려요.</p>
+  <button class="btn sub hide" id="autoBtn">다시 자동으로 열기</button>
 </div>
 <div id="setup" class="hide">
   <h1>보험집합소 전산</h1>
-  <p>홈 화면에 설치해 두면<br>아이콘 한 번으로 개인전산이 열려요.</p>
+  <p>홈 화면에 설치해 두면<br>아이콘으로 개인전산이 열리고,<br>표지를 누르면 전체 화면이 돼요.</p>
   <button class="btn hide" id="inst">앱 설치</button>
   <ol id="guide">
     <li>크롬 오른쪽 위 <b>⋮</b> 메뉴를 누릅니다.</li>
@@ -41,11 +43,19 @@ ol{text-align:left;font-size:14px;line-height:1.8;margin-top:24px;opacity:.9;pad
 <script>
 var T='https://claude.ai/artifact/VDVfUT8Wi56EqR4jTSzM7o';
 var app=/[?&]app=1/.test(location.search)||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-document.getElementById('goBtn').href=T;
-document.getElementById('openBtn').href=T;
+var $=function(i){return document.getElementById(i)},K='bzj-open';
+/* 갤럭시: Claude 앱이 가로채지 않도록 크롬을 콕 집어 연다. 직접 눌러야만 작동한다 */
+var AND=/Android/i.test(navigator.userAgent),I=AND?'intent://'+T.slice(8)+'#Intent;scheme=https;action=android.intent.action.VIEW;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(T)+';end':T;
+function get(){try{return localStorage.getItem(K)}catch(e){return null}}
+function set(v){try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}}
+$('goBtn').href=I;
+$('goBtn').addEventListener('click',function(){if(app&&AND)set('chrome')});
+$('autoBtn').onclick=function(){set(null);location.replace(T)};
+$('openBtn').href=I;
 if(app){
   document.getElementById('go').className='';
-  setTimeout(function(){location.replace(T);},150);
+  if(AND&&get()==='chrome'){$('goT').textContent='보험집합소 전산';$('goBtn').textContent='전산 열기';$('goP').className='hide';$('autoBtn').className='btn sub'}
+  else setTimeout(function(){location.replace(T);},150);
 }else{
   document.getElementById('setup').className='';
   var dp=null,b=document.getElementById('inst');
