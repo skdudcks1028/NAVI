@@ -177,7 +177,7 @@ header{background:var(--sign);position:static;padding-top:max(14px,env(safe-area
 .list:not(:has(.ex)):before{content:"";position:absolute;left:34px;top:26px;bottom:34px;width:6px;border-radius:3px;background:#C5CEDC}
 .row{border:0;padding:12px 16px 12px 16px;gap:14px}.row.cur:before{display:none}
 .no,.no.txt{position:relative;width:42px;min-width:42px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;border:3px solid var(--sign);color:var(--sign);font-size:16px;font-weight:800;letter-spacing:-.5px}
-.no.txt{font-size:13px}.row.cur .no{background:var(--sign);color:#fff}
+.no.txt{font-size:13px;height:auto;min-height:30px;line-height:1.2;text-align:center}.row.cur .no{background:var(--sign);color:#fff}
 .row.ex .no{border-color:var(--line);color:var(--sub)}.row.done{background:none}.row.done .no{background:var(--sign);color:#fff}
 .ho{color:#3A5686}.info .ho{font-size:15px}
 .btns{gap:12px}.ib.go{background:none;color:var(--sign);border:2px solid #C5CEDC}.row.ex .ib.go{background:none;border-color:var(--line)}
@@ -187,6 +187,44 @@ header{background:var(--sign);position:static;padding-top:max(14px,env(safe-area
 header{grid-template-columns:1fr auto}
 #next .nm .ho{display:inline;font-size:25px}
 #next .acts[data-n]{flex-wrap:wrap}#next .acts[data-n]:before{content:attr(data-n);width:100%;font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wrap{padding-bottom:150px}
+
+/* === 1224 가로 화면(차량 거치): 왼쪽 다음 목적지·버튼 고정, 오른쪽 목록 === */
+#next.fin.just{animation:none}
+@media (orientation:landscape) and (max-height:540px){
+:root{--lw:46vw;--sl:max(16px,env(safe-area-inset-left));--sr:max(16px,env(safe-area-inset-right));--hh:calc(66px + env(safe-area-inset-top));--bh:calc(76px + env(safe-area-inset-bottom))}
+body{padding-left:var(--lw)}
+header{position:fixed;left:0;top:0;width:var(--lw);height:var(--hh);padding:calc(8px + env(safe-area-inset-top)) 16px 0 var(--sl);align-content:start}
+.bar{margin-top:4px}.load{margin-top:3px;flex-wrap:nowrap;white-space:nowrap}
+#next,#next.fin{position:fixed;left:0;top:var(--hh);bottom:0;width:var(--lw);padding:8px 16px calc(var(--bh) + 4px) var(--sl);overflow-y:auto;overscroll-behavior:contain}
+#next .top,#next .top b{font-size:15px}
+#next .nm{font-size:30px;margin-top:2px}#next .nm .ho{font-size:22px}
+#next .ad{font-size:16px;margin-top:4px;line-height:1.35}
+#next .lot{padding:5px 0}#next .top+.lot{margin-top:4px;padding-top:0}#next .lot .nm{font-size:20px}#next .lot .nm .ho{font-size:16px}
+#next .lot+.ad{margin-top:5px!important}
+#next .tag{font-size:15px;padding:3px 9px 3px 7px}#next .tags{margin-top:7px}
+#next .pw{margin-top:4px}#next .pw b{font-size:30px}
+#next .note{margin-top:7px;padding:6px 10px;font-size:15px}
+#next .acts{right:auto;width:var(--lw);background:var(--sign);border-top:0;padding:8px 16px calc(12px + env(safe-area-inset-bottom)) var(--sl);flex-wrap:nowrap}
+#next .acts[data-n]:before{display:none}
+.big{min-height:56px;font-size:18px;white-space:nowrap;min-width:0}
+#next .big.go,#next.fin .big.go{background:#fff;color:var(--sign)}#next .big.ck{background:transparent;border-color:#fff;color:#fff}
+#next.fin .badge{width:40px;height:40px}#next.fin .badge svg{width:24px;height:24px}#next.fin .nm{font-size:25px;margin-top:8px}
+/* 자리가 남으면 더 크게 */
+#next.b1 .nm{font-size:40px}#next.b1 .nm .ho{font-size:29px}#next.b1 .ad{font-size:19px;margin-top:8px}#next.b1 .tag{font-size:19px;padding:5px 12px 5px 10px}#next.b1 .tags{margin-top:12px}#next.b1 .pw b{font-size:42px}#next.b1 .note{font-size:17px;margin-top:10px}
+/* 내용이 많으면 자동으로 한 단계씩 줄임 */
+#next.t1 .nm{font-size:25px}#next.t1 .nm .ho{font-size:19px}#next.t1 .lot .nm{font-size:18px}#next.t1 .lot .nm .ho{font-size:15px}#next.t1 .lot{padding:3px 0}#next.t1 .pw b{font-size:26px}#next.t1 .note{font-size:14px;padding:4px 8px}
+#next.t2{padding-top:2px}#next.t2 .top{font-size:13px}#next.t2 .top b{font-size:13px}#next.t2 .nm{font-size:21px;margin-top:0}#next.t2 .nm .ho{font-size:17px}#next.t2 .lot .nm{font-size:16px}#next.t2 .lot .nm .ho{font-size:14px}#next.t2 .lot{padding:1px 0}#next.t2 .tag{font-size:13px;padding:1px 7px 1px 5px}#next.t2 .tags{margin-top:4px}#next.t2 .ad{font-size:14px;margin-top:2px}#next.t2 .lot+.ad{margin-top:2px!important}#next.t2 .pw{margin-top:0}#next.t2 .pw b{font-size:22px}#next.t2 .note{margin-top:4px;font-size:13px;line-height:1.3}
+#next.t3 .ad{float:left;margin-right:14px;line-height:28px}#next.t3 .pw{line-height:28px}
+.wrap{padding:0 calc(var(--sr) - 16px) 24px 0}#lists,#mapc{max-width:none}
+.sec{margin-top:14px}
+#err{width:auto;max-width:none;margin:12px var(--sr) 0 16px}
+#toast,#toast.up{left:calc(var(--lw) + 16px);right:var(--sr);bottom:calc(16px + env(safe-area-inset-bottom));top:auto;margin:0}
+.pop{align-items:center}
+body #cam .ctop{padding-left:var(--sl);right:112px}
+body #cam .cbot{left:auto;top:0;width:calc(96px + var(--sr));flex-direction:column-reverse;justify-content:center;gap:26px;padding:12px var(--sr) 12px 12px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.6))}
+body #cam .cbot span{display:none}
+body #cam #toast{right:130px}
+}
 </style></head><body>
 <header>
  <h1 class="ttl" id="ttl">카카오내비 동선</h1>
@@ -340,7 +378,13 @@ function confetti(){
   if(el<4000&&P.length)requestAnimationFrame(f);else c.remove();})(t0);
 }
 
-function render(pop){
+/* 가로 화면에서 왼쪽 칸이 넘치면 글씨를 한 단계씩 줄여 잘리지 않게 */
+function fit(){var x=$('next');x.classList.remove('b1','t1','t2','t3');if(!matchMedia('(orientation:landscape) and (max-height:540px)').matches)return;
+ if(!x.querySelector('.lot')&&!x.classList.contains('fin')){x.classList.add('b1');if(x.scrollHeight<=x.clientHeight+1)return;x.classList.remove('b1');}
+ ['t1','t2','t3'].forEach(function(c){if(x.scrollHeight>x.clientHeight+1)x.classList.add(c);});}
+window.addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+function render(pop){draw(pop);fit();}
+function draw(pop){
  kpi();var r=need(),shops=r.filter(function(i){return !plain(STOPS[i].bag)}),cnt=function(a){return a.reduce(function(t,i){return t+STOPS[i].keys.length},0)};
  var all=cnt(shops),d=cnt(shops.filter(isDone)),p=all?Math.round(d/all*100):0;
  $('dn').textContent=d;$('pct').textContent=p+'%';$('barf').style.transform='scaleX('+p/100+')';
