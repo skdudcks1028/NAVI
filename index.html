@@ -239,7 +239,7 @@ function nextIdx(){var r=need();for(var k=0;k<r.length;k++)if(!isDone(r[k]))retu
 function addrOf(a,nms){a=String(a||'').trim().replace(/^서울특별시 /,'').replace(/(\d)\(([^)]+)\)동/,'$1동 $2');
  var m=a.match(/^([^(,]*?(?:로|길)\s*\d+(?:-\d+)?)(?![\d가-힣-])[\s,]*(.*)$/),road=m?m[1]:'',rest=m?m[2]:a;
  if(!m&&/[로길동리]\s*\d/.test(a))return{road:a,bld:'',unit:''};
- var re=/(?:지하|지상)?\s?\d+층|지하층|지층|(?:지하\s)?(?:주방\s?)?[A-Za-z]{0,2}\d+(?:-\d+)?호(?![가-힣])|(?<![A-Za-z\d])[A-Za-z]\d{2,}(?=[\s,~중]|$)|(?:^|\s)[A-Z]동(?=\s)/g,t,end=-1,unit='',ex=[];
+ var re=/(?:지하|지상)?\s?\d+층|지하층|지층|(?:지하\s)?(?:주방\s?)?[A-Za-z]{0,2}\d+(?:-\d+)?호(?![가-힣])|\b[A-Za-z]\d{2,}(?=[\s,~중]|$)|(?:^|\s)[A-Z]동(?=\s)/g,t,end=-1,unit='',ex=[];
  while((t=re.exec(rest))){var gap=rest.slice(end<0?0:end,t.index);
   if(end<0){ex.push(gap);unit=t[0].trim();}
   else if(/^[\s,~중내]*$/.test(gap))unit+=(/^\s*$/.test(gap)?' ':gap)+t[0].trim();
