@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1B2430">
+<meta name="theme-color" content="#14233F">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>카카오내비 동선</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -149,6 +149,41 @@ header{padding-left:max(16px,calc(50% - 264px));padding-right:max(16px,calc(50% 
 .lots{width:100%;padding-left:46px}.lots .lot{padding:8px 4px 8px 0;border-bottom:0;border-top:1px solid var(--line)}.lots .lot:first-child{padding-top:8px}.lots .nm{font-size:17px;font-weight:800;line-height:1.35;letter-spacing:-.3px}.lots .ho{font-size:14.5px}
 .info .pw{margin-top:4px}
 #toast.up{bottom:auto;top:calc(76px + env(safe-area-inset-top))}
+
+/* === 1224 새 디자인: 네이비 표지판 + 노선 === */
+:root{--sign:#14233F;--bg:#fff;--line:#E1E5EA;--go:#14233F;--go-soft:#E8ECF3;--head:#14233F}
+header{background:var(--sign);position:static;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:0;display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;column-gap:12px}
+.ttl{color:#fff;font-weight:700;font-size:16px}.prog{margin:0;gap:3px;justify-self:end}.prog b{font-size:18px;letter-spacing:0;line-height:1.3}.prog span{color:#BCC8DC;font-size:15px}.prog em{display:none}
+.load{grid-column:1/-1;order:3;margin-top:4px}.load span,.load .lbl{color:#BCC8DC}
+.bar{grid-column:1/-1;order:2;background:rgba(255,255,255,.25);height:4px;margin-top:10px}.bar i{background:#fff}
+.wrap{padding:0 0 120px;max-width:none}#lists,#mapc{max-width:560px;margin-left:auto;margin-right:auto}
+#next,#next.fin{background:var(--sign);border:0;border-radius:0;color:#fff;padding:26px max(16px,calc(50% - 264px)) 26px}
+#next .top,#next .top b{color:#BCC8DC;font-size:16px}
+#next .nm{font-size:36px;letter-spacing:-1.2px;line-height:1.2;margin-top:4px}
+#next .nm .ho{display:block;color:#fff;font-size:26px;font-weight:700;letter-spacing:-.6px;margin-top:4px}
+#next .ad{color:#BCC8DC;font-size:17px;margin-top:8px}
+#next .lot{border-color:rgba(255,255,255,.3);padding:9px 0}#next .lot .nm{font-size:23px;letter-spacing:-.6px}#next .lot .nm .ho{display:inline;font-size:18px}
+#next .tag{background:#fff;color:var(--sign);font-size:17px;padding:5px 11px 5px 9px}#next .tag.env{background:#FFE3A3;color:#5E3C00}
+#next .pw{color:#BCC8DC;margin-top:12px}#next .pw b{color:#fff;font-size:38px;line-height:1.1}
+#next .note{background:#FFE3A3;color:#4A2F00;font-size:16px}
+#next .acts{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;gap:10px;padding:12px max(16px,calc(50% - 264px)) calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.big{min-height:60px;font-size:19px;border-radius:12px}.big.go,#next.fin .big.go{background:var(--sign);color:#fff}.big.ck{border-color:var(--sign);color:var(--sign)}
+#next.fin .home{color:#BCC8DC}#toast{bottom:calc(128px + env(safe-area-inset-bottom))}
+.sec{margin:26px 16px 6px;font-size:17px;color:var(--ink)}.sec:after{display:none}
+.list{border-radius:0;background:none;position:relative}
+.list:not(:has(.ex)):before{content:"";position:absolute;left:34px;top:26px;bottom:34px;width:6px;border-radius:3px;background:#C5CEDC}
+.row{border:0;padding:12px 16px 12px 16px;gap:14px}.row.cur:before{display:none}
+.no,.no.txt{position:relative;width:42px;min-width:42px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;border:3px solid var(--sign);color:var(--sign);font-size:16px;font-weight:800;letter-spacing:-.5px}
+.no.txt{font-size:13px}.row.cur .no{background:var(--sign);color:#fff}
+.row.ex .no{border-color:var(--line);color:var(--sub)}.row.done{background:none}.row.done .no{background:var(--sign);color:#fff}
+.ho{color:#3A5686}.info .ho{font-size:15px}
+.btns{gap:12px}.ib.go{background:none;color:var(--sign);border:2px solid #C5CEDC}.row.ex .ib.go{background:none;border-color:var(--line)}
+.row.cur .btns{visibility:hidden}.row.cur .side .tags{margin-top:-54px}
+.lots{padding-left:56px}.fold{background:none;border:0;padding:0 16px 0 27px;color:var(--ink);position:relative}.fold svg{color:#fff;background:var(--sign);border-radius:50%;padding:3px;margin-right:18px}
+#mapc{padding:0 16px;background:none}#mapc .h{color:var(--ink);font-size:17px}
+header{grid-template-columns:1fr auto}
+#next .nm .ho{display:inline;font-size:25px}
+#next .acts[data-n]{flex-wrap:wrap}#next .acts[data-n]:before{content:attr(data-n);width:100%;font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wrap{padding-bottom:150px}
 </style></head><body>
 <header>
  <h1 class="ttl" id="ttl">카카오내비 동선</h1>
@@ -318,7 +353,7 @@ function render(pop){
   nx.querySelector('.go').onclick=function(){navi(s0)};nx.querySelector('.ck').onclick=function(){toggle(startIdx)};}
  else if(n<0){nx.style.display='none';}else{var s=STOPS[n];nx.style.display='block';nx.className='';
   nx.innerHTML='<div class="top">다음 목적지<b>'+esc(s.no)+(/^[\d·]+$/.test(String(s.no))?'번':'')+'</b></div>'+bodyHtml(s)+
-  '<div class="acts"><button class="big go">'+I.nav+'내비 시작</button><button class="big ck">'+I.ck+'완료</button></div>';
+  '<div class="acts" data-n="'+esc(s.name)+'"><button class="big go">'+I.nav+'내비 시작</button><button class="big ck">'+I.ck+'완료</button></div>';
   nx.querySelector('.go').onclick=function(){navi(s)};nx.querySelector('.ck').onclick=function(){toggle(n)};}
  $('tot').textContent=ok?'/ '+all+'곳 모두 완료':'/ '+all+'곳 완료';
  var box=$('lists');box.innerHTML='';var ul=null;
