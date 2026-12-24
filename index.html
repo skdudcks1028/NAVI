@@ -111,6 +111,8 @@ header{position:sticky;top:0;z-index:3;background:var(--head);color:#fff;padding
 .pop .bb{display:flex;gap:8px;margin-top:18px}
 .pop .bb button{flex:1;min-height:52px;border-radius:10px;font-size:16px;font-weight:800}
 #cpno{background:#ECEEF2;color:var(--ink)}#cpyes{background:#C8343A;color:#fff}
+/* 완료 확인 창: 화면 가운데 → 아래 '완료' 버튼을 두 번 눌러도 그냥 넘어가지 않게 */
+.pop.ok{align-items:center}.pop.ok #cpyes{background:#14233F}.pop.ok .t{font-size:16px;font-weight:700;color:var(--sub)}.pop.ok .s{font-size:22px;font-weight:800;color:var(--ink);line-height:1.35}
 
 /* 1224 개선: 단어 단위 줄바꿈 · 왼쪽 선 맞춤 · 매장 이름 옆 층·호수 */
 body{word-break:keep-all;overflow-wrap:anywhere}
@@ -338,13 +340,14 @@ var KP=[['가방','bag'],['봉투','env'],['회수','hoe'],['수거','su']];
 function kpi(){var L=tally(true),h='<span class="lbl">남은 짐</span>';if(!(L.bag+L.env+L.hoe+L.su)){$('kpi').innerHTML=h+'<span>'+I.ck+'모두 내렸어요</span>';return;}KP.forEach(function(k){if(!L[k[1]])return;h+='<span>'+I[k[1]]+k[0]+' <b>'+L[k[1]]+'</b></span>';});$('kpi').innerHTML=h;}
 
 function navi(s){if(!window.Kakao){toast('인터넷이 끊겨 내비를 열 수 없어요. 연결되면 페이지를 다시 열어 주세요.');return;}try{Kakao.Navi.start({name:s.name,x:s.x,y:s.y,coordType:'wgs84'});}catch(e){showErr('내비 실행 오류: '+e.message);}}
-function askUndo(n,yes){var p=$('cpop');$('cpname').textContent=n;p.style.display='flex';$('cpno').focus();$('cpno').onclick=function(){p.style.display='none';};$('cpyes').onclick=function(){p.style.display='none';yes();};p.onclick=function(e){if(e.target===p)p.style.display='none';};}
+function askUndo(n,yes,ok){var p=$('cpop');p.className='pop'+(ok?' ok':'');$('cpt').textContent=ok?'배송 완료할까요?':'완료를 취소할까요?';$('cpyes').textContent=ok?'완료':'완료 취소';$('cpname').textContent=n;p.style.display='flex';$('cpno').focus();$('cpno').onclick=function(){p.style.display='none';};$('cpyes').onclick=function(){p.style.display='none';yes();};p.onclick=function(e){if(e.target===p&&!ok)p.style.display='none';};}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')$('cpop').style.display='none';});
 var IS1=/^1조/.test(TITLE),OPEN=false;
 var after=false;
-function toggle(i){var s=STOPS[i];
+function toggle(i,sure){var s=STOPS[i];
  if(isDone(i)){askUndo(s.name,function(){setDone(i,false);render(false);});return;}
  if(i===startIdx){setDone(i,true);render(false);window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(!IS1&&!sure){askUndo(s.name,function(){toggle(i,true);},true);if(plain(s.bag))$('cpt').textContent='완료할까요?';else if(!/가방|봉투/.test(s.bag||''))$('cpt').textContent=s.bag+' 완료할까요?';return;}
  var before=allDone(),cam=IS1&&/가방|봉투/.test(s.bag||'')&&s.g!=='x';
  if(cam)s.keys.forEach(function(k){PH[k]=0;});
  setDone(i,true);
