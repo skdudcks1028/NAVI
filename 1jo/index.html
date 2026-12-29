@@ -227,6 +227,12 @@ body #cam .cbot{left:auto;top:0;width:calc(96px + var(--sr));flex-direction:colu
 body #cam .cbot span{display:none}
 body #cam #toast{right:130px}
 }
+
+/* === 1229: '다음 배달지로 바로 출발'에 방해되는 것 정리 === */
+.row.now{align-items:center;padding-top:8px;padding-bottom:8px}.row.now .info .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.now em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:var(--sub)}
+body:not(.far) #next .acts[data-n]:before{display:none}
+@media (orientation:landscape) and (max-height:540px){.load{column-gap:8px}.load span{font-size:13px;gap:4px}.load span b{font-size:15px}}
 </style></head><body>
 <header>
  <h1 class="ttl" id="ttl">카카오내비 동선</h1>
@@ -417,6 +423,8 @@ function draw(pop){
   if(dn){if(!ul.fold){ul.fold=document.createElement('button');ul.fold.className='fold';ul.fold.n=0;ul.fold.m=0;ul.fold.setAttribute('aria-expanded',OPEN);ul.fold.onclick=function(){OPEN=!OPEN;render(false);};ul.appendChild(ul.fold);}
    if(counts&&!plain(s.bag))ul.fold.n+=s.keys.length;if(mis)ul.fold.m++;ul.fold.innerHTML=I.ck+(ul.fold.n?'완료한 '+ul.fold.n+'곳':'출발 완료')+(ul.fold.m?'<em>사진 없음 '+ul.fold.m+'건</em>':'')+'<i>'+(OPEN?'접기':'펼치기')+'</i>';if(!OPEN)return;}
   var row=document.createElement('div');row.className='row'+(s.g==='x'?' ex':'')+(dn?' done':'')+(i===n?' cur':'');
+  /* 지금 갈 곳은 위 카드에 다 나오므로 목록에서는 한 줄만 */
+  if(i===n&&!dn){row.className+=' now';row.innerHTML='<div class="no'+(/^\d+$/.test(String(s.no))?'':' txt')+'">'+esc(s.no)+'</div><div class="info">'+nmHtml(s.name)+'</div><em>'+(isSt?'출발지':'지금 갈 곳')+'</em>';ul.appendChild(row);return;}
   var isNum=/^\d+$/.test(String(s.no)),pt=dn?null:parts(s);if(pt&&pt.multi)row.className+=' multi';
   row.innerHTML='<div class="no'+(isNum?'':' txt')+'">'+esc(s.no)+'</div><div class="info">'+(dn?nmHtml(s.name)+(mis?'<button class="shot">사진 찍기</button>':''):(pt.multi?'':nmHtml(s.name,pt.unit))+adHtml(pt.road)+noteHtml(s.note))+'</div>'+
    '<div class="side"><div class="btns"><button class="ib go" aria-label="'+esc(s.name)+' 내비">'+I.nav+'</button>'+((counts||isSt)?'<button class="ib ck" aria-label="'+esc(s.name)+(dn?' 완료 취소':' 완료')+'">'+I.ck+'</button>':'')+'</div>'+(pt?pt.tags:'')+'</div>'+(pt&&pt.multi?'<div class="lots">'+pt.lots+'</div>':'');
@@ -483,6 +491,9 @@ $('camt').onclick=function(){if(!camTrack)return;var b=$('camt');
 };
 
 (function(){var t=/^2조/.test(TITLE)?'2jo':(/^1조/.test(TITLE)?'1jo':'');if(!t||!STOPS.length)return;var u=P+'d/'+t+'.jpg?v='+encodeURIComponent(TITLE);var im=$('mapi');im.onload=function(){$('mapc').style.display='block';};im.src=u;$('mapa').href=u;})();
+/* 아래 버튼 위 매장 이름은 카드가 화면 밖으로 나갔을 때만 */
+function far(){document.body.classList.toggle('far',$('next').getBoundingClientRect().bottom<80);}
+window.addEventListener('scroll',far,{passive:true});
 render(false);
 window.addEventListener('hashchange',function(){location.reload();});
 </script></body></html>
